@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <main className="wrap nf">
       <a href="/" className="logo" aria-label="notvenu, home">
-        <LogoMark size={32} /> notvenu
+        <LogoMark size={28} /> notvenu
       </a>
       <div>
         <p className="mono muted">Error 404 · 0 results</p>

@@ -47,29 +47,23 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Where each client screenshot lands in the intro deck: x/y in "deck units" (see `u` in Intro), rotation in degrees.
-const DECK = [
-  { x: -30, y: 4, r: -12 },
-  { x: -15, y: -1, r: -6 },
-  { x: 0, y: -3, r: 0 },
-  { x: 15, y: -1, r: 6 },
-  { x: 30, y: 4, r: 12 },
-];
+export type SerpResult = { host: string; title: string; snippet: string };
+
+/** Bolds the searched word in a snippet, like a search results page does. */
+const bold = (text: string) => text.split(/(notvenu)/gi).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t));
 
 /**
- * Plays on every load: a search for "notvenu" types itself, client sites deal in like results,
- * the portrait card drops on top, then morphs (shared layout) into the hero card as the deck scatters.
+ * Plays on every load: a search for "notvenu" types itself, results appear like a Google results page,
+ * and the top result gets clicked, which fades the page in.
  * Click or Esc skips. A CSS failsafe hides it if JS never runs.
  */
-export function Intro({ results, shots, portrait }: { results: number; shots: string[]; portrait: string }) {
+export function Intro({ results, serp }: { results: number; serp: SerpResult[] }) {
   const { done, finish } = useIntro();
-  const [phase, setPhase] = useState(0); // 0 search · 1 deck · 2 portrait
-  // 1vw, but capped by height so the deck stays together on ultrawide and landscape-phone screens
-  const u = typeof window === "undefined" ? 0 : Math.min(innerWidth, innerHeight * 1.6) / 100;
+  const [phase, setPhase] = useState(0); // 0 search · 1 results · 2 top result clicked
   useEffect(() => {
     if (done) return void (document.documentElement.style.overflow = "");
     document.documentElement.style.overflow = "hidden";
-    const ids = [setTimeout(() => setPhase(1), 1350), setTimeout(() => setPhase(2), 2100), setTimeout(finish, 3000)];
+    const ids = [setTimeout(() => setPhase(1), 1000), setTimeout(() => setPhase(2), 2050), setTimeout(finish, 2700)];
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && finish();
     window.addEventListener("keydown", onKey);
     return () => (ids.forEach(clearTimeout), window.removeEventListener("keydown", onKey));
@@ -87,7 +81,7 @@ export function Intro({ results, shots, portrait }: { results: number; shots: st
         >
           <motion.div
             className="intro-search"
-            animate={phase ? { y: "-28vh", scale: 0.8, opacity: 0.5 } : { y: 0, scale: 1, opacity: 1 }}
+            animate={phase ? { y: "-30vh", scale: 0.85, opacity: 1 } : { y: 0, scale: 1, opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
             transition={{ duration: 0.8, ease }}
           >
@@ -100,37 +94,27 @@ export function Intro({ results, shots, portrait }: { results: number; shots: st
             <p className="intro-meta">About {results} results <span>(0.42 seconds)</span></p>
           </motion.div>
 
-          <div className="intro-stage">
-            {phase >= 1 &&
-              shots.map((src, i) => (
-                <motion.div
-                  key={src}
-                  className="intro-shot"
-                  initial={{ x: DECK[i].x * 0.2 * u, y: "70vh", rotate: 0, opacity: 0 }}
-                  animate={{ x: DECK[i].x * u, y: DECK[i].y * u, rotate: DECK[i].r, opacity: 1 }}
-                  exit={{ x: DECK[i].x * 3.2 * u, y: (DECK[i].y * 4 + 30) * u, rotate: DECK[i].r * 2.5, opacity: 0, transition: { duration: 0.7, ease } }}
-                  transition={{ type: "spring", stiffness: 140, damping: 18, delay: Math.abs(i - 2) * 0.07 }}
+          {phase >= 1 && (
+            <motion.ol
+              className="intro-serp"
+              exit={{ opacity: 0, scale: 1.06, transition: { duration: 0.4, ease } }}
+            >
+              {serp.map((r, i) => (
+                <motion.li
+                  key={r.host}
+                  className={`intro-serp-item${i === 0 && phase >= 2 ? " hit" : ""}`}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: phase >= 2 && i ? 0.25 : 1, y: 0, scale: i === 0 && phase >= 2 ? 0.97 : 1 }}
+                  transition={{ duration: 0.5, ease, delay: phase >= 2 ? 0 : i * 0.12 }}
                 >
-                  <Image src={src} alt="" width={720} height={450} sizes="24vw" />
-                </motion.div>
+                  <span className="intro-serp-site"><i>{r.host[0]}</i>{r.host}</span>
+                  <span className="intro-serp-title">{r.title}</span>
+                  <span className="intro-serp-snip">{bold(r.snippet)}</span>
+                </motion.li>
               ))}
-            {phase >= 2 && (
-              <motion.div
-                layoutId="herocard"
-                className="intro-card"
-                style={{ borderRadius: 24 }}
-                initial={{ y: "60vh", rotate: 8 }}
-                animate={{ y: 0, rotate: -3 }}
-                transition={{ type: "spring", stiffness: 160, damping: 20 }}
-              >
-                {/* Contents fade out the moment the morph starts: the layout morph scales the box, and anything inside would stretch with it. */}
-                <motion.div style={{ position: "absolute", inset: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
-                  <span className="intro-card-name">venu</span>
-                  <Image src={portrait} alt="" width={757} height={913} sizes="280px" priority />
-                </motion.div>
-              </motion.div>
-            )}
-          </div>
+            </motion.ol>
+          )}
+
           <p className="intro-skip">click to skip</p>
         </motion.div>
       )}
@@ -339,7 +323,7 @@ export function HeroCard({ src, alt, children }: { src: string; alt: string; chi
       }}
       onPointerLeave={() => (px.set(0), py.set(0))}
     >
-      {/* Mounts when the intro ends and morphs out of the intro's portrait card (same layoutId). */}
+      {/* Mounts when the intro ends. */}
       {done && (
         <motion.div layoutId="herocard" className="hc-bg" style={{ borderRadius: 36 }} transition={{ duration: 0.9, ease }}>
           <motion.span className="hc-name" aria-hidden style={{ x: nameX, y: nameY }}>

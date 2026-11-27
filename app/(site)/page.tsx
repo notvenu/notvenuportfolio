@@ -1,12 +1,15 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { clients, faq, seo, site } from "@/data";
+import { clients, faq, isFeatured, seo, site } from "@/data";
 import { Ask, HeroCard, Intro, Lines, Magnetic, Mark, Marquee, Scatter, WorkTrack } from "@/components/motion";
 import { AboutSection, FaqSection, Formula, Hire, MoreProjects, SeoWork, Services, host } from "@/components/sections";
 
-const featured = clients.filter((c) => c.shot && c.url);
-// The intro deck deals five screenshots: client builds first, then SEO sites.
-const shots = [...featured, ...seo].flatMap((p) => (p.shot ? [p.shot] : [])).slice(0, 5);
+const featured = clients.filter(isFeatured);
+// The intro plays a search for "notvenu": this site first, then two client builds, as results.
+const serp = [
+  { host: host(site.url), title: site.title, snippet: site.description },
+  ...featured.slice(0, 2).map((c) => ({ host: host(c.url!), title: `${c.name} · ${c.kind}`, snippet: `Built by notvenu. ${c.summary}` })),
+];
 
 // Home-only structured data: this page is the profile, and the FAQ below is what FAQPage describes.
 const jsonLd = {
@@ -28,7 +31,7 @@ const jsonLd = {
 export default function Home() {
   return (
     <>
-      <Intro results={clients.length + seo.length} shots={shots} portrait="/venu-cut.webp" />
+      <Intro results={clients.length + seo.length} serp={serp} />
       <main id="top">
         <section className="hero wrap">
           <HeroCard src="/venu-cut.webp" alt="Venu Bhargava Jishith K, smiling">
@@ -78,7 +81,7 @@ export default function Home() {
 
         <Formula />
 
-        <WorkTrack items={featured}>
+        <WorkTrack items={featured.filter((c) => c.name !== "Global Certs IT")}>
           <Lines lines={[<Fragment key="l7">Live sites, <Mark tone="blue">real businesses.</Mark></Fragment>]} />
         </WorkTrack>
 

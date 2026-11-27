@@ -9,7 +9,7 @@ export default function AppleIcon() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", background: PAPER, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <LogoMark size={140} />
+        <LogoMark size={120} />
       </div>
     ),
     size,

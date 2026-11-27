@@ -8,8 +8,8 @@ export const site = {
   description:
     "Venu (notvenu) is a freelance developer in India who builds fast websites and custom software, then gets them found on Google, in answer boxes and inside AI assistants.",
   email: "venu.kasibhatla@gmail.com",
-  phone: "+91 79816 69328",
-  whatsapp: "https://wa.me/917981669328",
+  phone: "+91 81064 21469",
+  whatsapp: "https://wa.me/918106421469",
   location: "Visakhapatnam, India",
   photo: "/venu.jpg",
   // ponytail: last shared resume; drop the updated PDF over public/venu-resume.pdf
@@ -40,6 +40,9 @@ export type Project = {
   tech?: string[];
   stack: string[];
 };
+
+/** The home page's big "live sites" track: live client builds that have a screenshot. A screenshot alone doesn't promote an in-build project. */
+export const isFeatured = (c: Project) => !!(c.shot && c.url && c.status === "Live");
 
 /** Client work, most substantial first. Entries with a screenshot and URL get the big work-track treatment. */
 export const clients: Project[] = [
@@ -112,6 +115,27 @@ export const clients: Project[] = [
     stack: ["Next.js", "three.js", "Tag Manager"],
   },
   {
+    name: "Auto-R-tist",
+    kind: "PPF & detailing studio",
+    place: "Hyderabad",
+    url: "https://auto-r-tist.com",
+    shot: "/work/auto-r-tist.jpg",
+    status: "Live",
+    summary: "A Hyderabad paint protection and detailing studio, kept findable on Google through ongoing SEO.",
+    brief:
+      "A PPF, ceramic coating and detailing studio in Hyderabad that needs to show up when local car owners search for paint protection.",
+    did: [
+      "Technical SEO audit with a dated change report",
+      "Titles, meta descriptions, schema and canonicals",
+      "Broken-link redirects, mobile speed and llms.txt",
+    ],
+    tech: [
+      "Search titles lead with the service and the city (PPF & Ceramic Coating Hyderabad), so the page matches what local buyers type.",
+      "Every change is logged in a dated report, so the studio can see what was touched and when.",
+    ],
+    stack: ["SEO", "Schema", "Technical audit"],
+  },
+  {
     name: "Golden Fern World School",
     kind: "Preschool",
     url: "https://goldenfernschool.com",
@@ -153,6 +177,7 @@ export const clients: Project[] = [
     name: "Stars Gym",
     kind: "Gym membership web app",
     url: "https://starsgym.vercel.app",
+    shot: "/work/stars-gym.jpg",
     status: "In build",
     summary: "Buy a plan online, check in at the door, climb the streak wall.",
     brief: "A gym that wanted members to buy plans online, check in at the door, and keep coming back.",
@@ -175,10 +200,10 @@ export const clients: Project[] = [
 /** Sites I run SEO for. `title` is each site's live search title; `note` only where there is something site-specific to say. */
 export const seo = [
   { name: "3D Auto Artist", url: "https://3dautoartist.com", shot: "/work/autoartist.jpg", place: "Bengaluru", kind: "PPF & ceramic coating", title: "Premium PPF & Ceramic Coating in Bangalore | 3D Auto Artist", note: "Rebuilt off Elementor as a hand-written theme, carrying every ranked title, meta and canonical over word for word." },
-  { name: "Auto-R-tist", url: "https://auto-r-tist.com", place: "Hyderabad", kind: "PPF & detailing studio", title: "PPF & Ceramic Coating Hyderabad | Auto-R-tist (Autortist)" },
-  { name: "Heat Fence", url: "https://heatfence.com", place: "Hyderabad · Bengaluru · Chennai · Coimbatore", kind: "Window films", title: "Heat Fence: Window Films for Homes, Offices & Cars" },
-  { name: "Surface Shield Automotive", url: "https://surfaceshieldautomotive.com", place: "Bengaluru", kind: "Car PPF & coatings", title: "Surface Shield Automotive: Car PPF & Coatings in Bengaluru" },
-  { name: "Surface Shield", url: "https://surfaceshield.in", place: "Bengaluru", kind: "Surface protection films", title: "Surface Shield | Surface Protection Film – Bengaluru" },
+  { name: "Auto-R-tist", url: "https://auto-r-tist.com", shot: "/work/auto-r-tist.jpg", place: "Hyderabad", kind: "PPF & detailing studio", title: "PPF & Ceramic Coating Hyderabad | Auto-R-tist (Autortist)" },
+  { name: "Heat Fence", url: "https://heatfence.com", shot: "/work/heatfence.jpg", place: "Hyderabad · Bengaluru · Chennai · Coimbatore", kind: "Window films", title: "Heat Fence: Window Films for Homes, Offices & Cars" },
+  { name: "Surface Shield Automotive", url: "https://surfaceshieldautomotive.com", shot: "/work/surface.jpg", place: "Bengaluru", kind: "Car PPF & coatings", title: "Surface Shield Automotive: Car PPF & Coatings in Bengaluru" },
+  { name: "Surface Shield", url: "https://surfaceshield.in", shot: "/work/surface-shield.jpg", place: "Bengaluru", kind: "Surface protection films", title: "Surface Shield | Surface Protection Film – Bengaluru" },
 ];
 
 /** What every SEO engagement covers (from the change reports). */
@@ -205,6 +230,7 @@ export const builds: Project[] = [
     name: "KnowYourFaculty",
     kind: "Anonymous faculty reviews",
     url: "https://knowyourfaculty.vercel.app",
+    shot: "/work/knowyourfaculty.jpg",
     status: "Live",
     summary: "Verified students, publicly anonymous reviews, rankings and polls.",
     brief:

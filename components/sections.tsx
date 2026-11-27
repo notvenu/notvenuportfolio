@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { builds, clients, faq, highlights, seo, seoWork, services, site, skills, steps } from "@/data";
+import { builds, clients, faq, highlights, isFeatured, seo, seoWork, services, site, skills, steps } from "@/data";
 import { Tech } from "@/components/logos";
 import { BuildDemo, CiteDemo, Faq, FadeUp, HoverList, Lines, Mark, RankDemo, Scatter } from "@/components/motion";
 
@@ -42,7 +42,6 @@ export function Formula() {
 export function SeoWork() {
   return (
     <section id="seo" className="wrap seo">
-      <Scatter seed={11} logos={["Search Console", "Tag Manager", "WordPress"]} box={[3, 64, 26, 96]} />
       <header className="seo-head">
         <Lines lines={["Sites I keep", <Mark key="m">findable.</Mark>]} />
         <FadeUp delay={0.2}>
@@ -54,6 +53,13 @@ export function SeoWork() {
             {seoWork.map((w) => <li key={w}>{w}</li>)}
           </ul>
         </FadeUp>
+        {/* Inside the sticky header, under the tags, so the logos travel with the text instead of being crossed by it. */}
+        <div className="seo-logos">
+          {/* One logo per column: each drifts at its own speed, so shared space would let them cross. */}
+          <Scatter seed={11} logos={["Search Console"]} box={[0, 20, 22, 60]} />
+          <Scatter seed={12} logos={["Tag Manager"]} box={[34, 20, 56, 60]} />
+          <Scatter seed={13} logos={["WordPress"]} box={[68, 20, 90, 60]} />
+        </div>
       </header>
       <ol className="serp">
         {seo.map((s, i) => (
@@ -116,7 +122,7 @@ export function FaqSection() {
 /** Everything not in the big work track: remaining client builds, then my own products. Each row opens a case study. */
 export function MoreProjects() {
   const rest = [
-    ...clients.filter((c) => !(c.shot && c.url)).map((c) => ({ ...c, group: "Client" })),
+    ...clients.filter((c) => !isFeatured(c)).map((c) => ({ ...c, group: "Client" })),
     ...builds.map((b) => ({ ...b, group: "Product" })),
   ];
   return (
